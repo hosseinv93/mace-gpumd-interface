@@ -1,0 +1,6 @@
+potential    mace 2 Na Cl trained.model
+velocity     300
+time_step    1
+ensemble     nve
+dump_thermo  50
+run          500

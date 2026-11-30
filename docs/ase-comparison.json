@@ -1,0 +1,203 @@
+{
+  "gpu": "GH200",
+  "precision": "float64",
+  "baseline": "Original ASE MACECalculator(enable_cueq=True) + ase.md.VelocityVerlet; not the accelerated ASE interface (mace-ase-gpu)",
+  "comparison_note": "Separate runs. ASE/native GPUMD archive: 2026-10-30, medians of 3 blocks. Latest backend: 2026-11-12, one 150-step timing window; not a native GPUMD timing. Ratios are indicative, not paired controlled measurements.",
+  "cases": [
+    {
+      "system": "NaCl",
+      "atoms": 4096,
+      "ase_original_cueq": {
+        "variant": "ase_cueq",
+        "n_atoms": 4096,
+        "status": "ok",
+        "dt_fs": 1.0,
+        "warmup_steps": 20,
+        "block_steps": 24,
+        "block_seconds": [
+          4.57549148297403,
+          4.755495268967934,
+          4.87109595304355
+        ],
+        "ms_per_step": 198.14563620699724,
+        "model_sha256": "ec81eb5e8360dbdb02766a466de12b415744f8ff399613001d855482497c31a5",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T16:10:18",
+        "torch": "2.10.0+cu130",
+        "mace": "0.3.16",
+        "cuequivariance_torch": "0.8.1",
+        "ase": "3.29.0",
+        "source_file": "results/ase_cueq/n8/result.json",
+        "source_sha256": "251fdb582b26c11188a50d675d8f96be9afc464817d81f61d504760ce69f841f"
+      },
+      "archived_native_gpumd": {
+        "variant": "gpumd_alch",
+        "n_atoms": 4096,
+        "status": "ok",
+        "dt_fs": 1.0,
+        "warmup_steps": 20,
+        "block_steps": 24,
+        "block_seconds": [
+          0.299031,
+          0.307507,
+          0.302588
+        ],
+        "ms_per_step": 12.607833333333334,
+        "model_sha256": "ec81eb5e8360dbdb02766a466de12b415744f8ff399613001d855482497c31a5",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T22:24:53",
+        "source_file": "results/gpumd_alch/n8/result.json",
+        "source_sha256": "3911fd07b1c2d7373f3f0bbada190cf1cf9a385bc61686f3de52a1d5e8ea922f"
+      },
+      "latest_backend": {
+        "ms_per_step": 10.555676359993717,
+        "model_sha256": "ec81eb5e8360dbdb02766a466de12b415744f8ff399613001d855482497c31a5",
+        "dtype": "float64",
+        "warmup_steps": 20,
+        "timed_steps": 150,
+        "date": "2026-11-12",
+        "compile": "default",
+        "neighbor_list": "alchemiops",
+        "share_radial": true,
+        "graph": true,
+        "driver": "torch velocity-Verlet loop through GPUMD-layout backend; not native GPUMD",
+        "source_file": "oldnew-3030100.out",
+        "source_sha256": "2a28ab32c1b45fe6ffb33d00c42cfec4f62a9053e999ea789df38805fc467dc3"
+      },
+      "ase_over_latest_backend": 18.771477018561715,
+      "ase_over_archived_native_gpumd": 15.716073568574872
+    },
+    {
+      "system": "Water",
+      "atoms": 5184,
+      "ase_original_cueq": {
+        "variant": "ase_cueq",
+        "n_atoms": 5184,
+        "status": "ok",
+        "dt_fs": 0.5,
+        "warmup_steps": 20,
+        "block_steps": 20,
+        "block_seconds": [
+          3.0985898369690403,
+          3.1949806049233302,
+          3.1286137769930065
+        ],
+        "ms_per_step": 156.43068884965032,
+        "model_sha256": "4842c52ad210d6e1f84d6cf1ffa70fae25a7e0d755ed55cf223f43913f587db7",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T18:42:05",
+        "torch": "2.10.0+cu130",
+        "mace": "0.3.16",
+        "cuequivariance_torch": "0.8.1",
+        "ase": "3.29.0",
+        "source_file": "water/results/ase_cueq/n12/result.json",
+        "source_sha256": "8352eb5177fa5d57259283e40dcbd77c9feeabac859885d63a5f09dd453f92cc"
+      },
+      "archived_native_gpumd": {
+        "variant": "gpumd_alch",
+        "n_atoms": 5184,
+        "status": "ok",
+        "dt_fs": 0.5,
+        "warmup_steps": 20,
+        "block_steps": 20,
+        "block_seconds": [
+          0.612594,
+          0.608648,
+          0.608426
+        ],
+        "ms_per_step": 30.432399999999994,
+        "model_sha256": "4842c52ad210d6e1f84d6cf1ffa70fae25a7e0d755ed55cf223f43913f587db7",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T22:42:11",
+        "source_file": "water/results/gpumd_alch/n12/result.json",
+        "source_sha256": "0da3d5340b05e4d732d1c73b1a7dc4e13446bbb7bbfb0bc5ac99ff665e3eb59f"
+      },
+      "latest_backend": {
+        "ms_per_step": 27.207936433454353,
+        "model_sha256": "4842c52ad210d6e1f84d6cf1ffa70fae25a7e0d755ed55cf223f43913f587db7",
+        "dtype": "float64",
+        "warmup_steps": 20,
+        "timed_steps": 150,
+        "date": "2026-11-12",
+        "compile": "default",
+        "neighbor_list": "alchemiops",
+        "share_radial": true,
+        "graph": true,
+        "driver": "torch velocity-Verlet loop through GPUMD-layout backend; not native GPUMD",
+        "source_file": "oldnew-3030100.out",
+        "source_sha256": "2a28ab32c1b45fe6ffb33d00c42cfec4f62a9053e999ea789df38805fc467dc3"
+      },
+      "ase_over_latest_backend": 5.749450688120036,
+      "ase_over_archived_native_gpumd": 5.140267900318422
+    },
+    {
+      "system": "LiC6",
+      "atoms": 3136,
+      "ase_original_cueq": {
+        "variant": "ase_cueq",
+        "n_atoms": 3136,
+        "status": "ok",
+        "dt_fs": 1.0,
+        "warmup_steps": 20,
+        "block_steps": 32,
+        "block_seconds": [
+          5.628742405999219,
+          5.631590830998903,
+          5.634156027001154
+        ],
+        "ms_per_step": 175.9872134687157,
+        "model_sha256": "fa896e67bff54acfb4e16fa07075fcc12101049235e659925e7ef19a7890edca",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T20:51:39",
+        "torch": "2.10.0+cu130",
+        "mace": "0.3.16",
+        "cuequivariance_torch": "0.8.1",
+        "ase": "3.29.0",
+        "source_file": "lic/results/ase_cueq/n4x7x8/result.json",
+        "source_sha256": "de399c1ac79560eec4ddc5e8f5a55acb714c35379bdc2be745b025951029ec6b"
+      },
+      "archived_native_gpumd": {
+        "variant": "gpumd_alch",
+        "n_atoms": 3136,
+        "status": "ok",
+        "dt_fs": 1.0,
+        "warmup_steps": 20,
+        "block_steps": 32,
+        "block_seconds": [
+          0.566995,
+          0.568262,
+          0.57069
+        ],
+        "ms_per_step": 17.758187500000002,
+        "model_sha256": "fa896e67bff54acfb4e16fa07075fcc12101049235e659925e7ef19a7890edca",
+        "gpu": "NVIDIA GH200 120GB",
+        "dtype": "float64",
+        "date": "2026-10-30T23:06:52",
+        "source_file": "lic/results/gpumd_alch/n4x7x8/result.json",
+        "source_sha256": "ca5b1bdf29b42b903e9198e95d5fe56d90613093b18c12fdb8c59e31434680c6"
+      },
+      "latest_backend": {
+        "ms_per_step": 15.714743540156633,
+        "model_sha256": "fa896e67bff54acfb4e16fa07075fcc12101049235e659925e7ef19a7890edca",
+        "dtype": "float64",
+        "warmup_steps": 20,
+        "timed_steps": 150,
+        "date": "2026-11-12",
+        "compile": "default",
+        "neighbor_list": "alchemiops",
+        "share_radial": true,
+        "graph": true,
+        "driver": "torch velocity-Verlet loop through GPUMD-layout backend; not native GPUMD",
+        "source_file": "oldnew-3030100.out",
+        "source_sha256": "2a28ab32c1b45fe6ffb33d00c42cfec4f62a9053e999ea789df38805fc467dc3"
+      },
+      "ase_over_latest_backend": 11.198860039873205,
+      "ase_over_archived_native_gpumd": 9.91020133494568
+    }
+  ]
+}
