@@ -1,0 +1,41 @@
+mace-gpumd-interface
+====================
+
+The interface sources in this repository (mace.cu, mace.cuh, gpumd_mace_fast.py,
+gpumd_mace_nl.py, the tools, tests and helper scripts) are licensed under the GNU
+Lesser General Public License, version 3 or (at your option) any later version
+(LGPL-3.0-or-later). See LICENSE (LGPL-3.0) and COPYING (GPL-3.0, whose terms the
+LGPL-3.0 incorporates).
+
+Origin
+------
+This repository supersedes the author's earlier gpumd-mace-interface and
+gpumd-mace-fast repositories (same author, same license). The bridge structure
+and the GPUMD patch derive from them; the Python backend was rewritten around
+CUDA-graph replay and a Verlet neighbour list. The same backend files
+(gpumd_mace_fast.py, gpumd_mace_nl.py) are used by the ASE interface
+mace-ase-gpu.
+
+Upstream attribution
+--------------------
+This interface is an add-on for GPUMD:
+
+  GPUMD - Graphics Processing Units Molecular Dynamics
+  Copyright 2017 Zheyong Fan and GPUMD development team
+  https://github.com/brucefan1983/GPUMD
+
+It targets GPUMD commit 70b3a7acff563e84791815c2548cd42461976139 (see
+gpumd_commit.txt). At that commit the GPUMD sources under src/ are licensed under
+LGPL-3.0-or-later. GPUMD source code is not redistributed here; users clone it
+from the upstream repository. patch_gpumd.py modifies src/force/force.cu and
+src/measure/dump_thermo.cu in that checkout; those modified files remain part of
+GPUMD and are covered by GPUMD's license. LICENSE and COPYING are the license
+texts shipped in GPUMD's LICENSES/ directory at the pinned commit.
+
+The Python backend uses MACE (mace-torch), PyTorch, cuEquivariance and
+the NVIDIA ALCHEMI toolkit (nvalchemi-toolkit-ops), with matscipy as an explicit
+reference alternative at runtime. These
+are not redistributed here and keep their own licenses.
+
+The unmodified public SuperSalt model in examples/nacl/trained.model has its
+own CC-BY-4.0 license and attribution; see examples/nacl/SOURCE.md.
