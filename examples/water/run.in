@@ -1,0 +1,6 @@
+potential    mace 2 H O trained.model
+velocity     300
+time_step    0.5
+ensemble     nve
+dump_thermo  50
+run          500
