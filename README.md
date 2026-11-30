@@ -6,6 +6,16 @@ The default is **float64 with cuEquivariance and the alchemiops GPU neighbor lis
 For ASE scripts, the same backend is packaged as
 [mace-ase-gpu](https://github.com/hosseinv93/mace-ase-gpu).
 
+![Time per MD step and speed-up over standard ASE for LiC6, NaCl and water](docs/md_speed.png)
+
+*MACE molecular dynamics on one NVIDIA GH200 GPU, float64 with cuEquivariance in
+every code. Top: time per step for stage-I LiC6 (56–38,304 atoms), NaCl
+(64–64,000 atoms) and water (81–41,472 atoms). Bottom: speed-up over the standard
+ASE `MACECalculator`. **GPUMD** is this package; **ASE (modified)** is
+[mace-ase-gpu](https://github.com/hosseinv93/mace-ase-gpu), which uses the same
+backend and nearly coincides. This package is 9–30× faster than standard ASE for
+LiC6, 14–32× for NaCl and 5–19× for water. Figure from the [paper](#citation).*
+
 ## Install and build
 
 Requirements: **Linux x86_64**, Git, Make, a C++17 compiler, **CUDA 12.6**
@@ -14,7 +24,7 @@ and shared `libpython`. Load these modules first if your system uses modules.
 Installation downloads the pinned Python packages and GPUMD source.
 
 ```bash
-git clone git@github.com:hosseinv93/mace-gpumd-interface.git
+git clone https://github.com/hosseinv93/mace-gpumd-interface.git
 cd mace-gpumd-interface
 bash setup.sh
 ```
@@ -97,6 +107,9 @@ options, custom environments and diagnostic output.
 
 ## Performance and validation
 
+The figure at the top shows the measurements reported in the paper, made with the
+native GPUMD executable over the full range of sizes. The table below adds later
+runs of the current backend at one size per system.
 **Original ASE MACE** means `MACECalculator` with cuEquivariance and ASE's
 `VelocityVerlet`, not the accelerated ASE interface
 ([mace-ase-gpu](https://github.com/hosseinv93/mace-ase-gpu)). On a **GH200**, in float64:
@@ -130,9 +143,37 @@ exercise the GPUMD patcher and CUDA graph state. CUDA tests skip without a GPU.
 For your own inputs, use [tools/benchmark_backend.py](tools/benchmark_backend.py)
 (`--help` lists the comparison settings).
 
+## Scope and limits
+
 One GPU, fixed atom count and chemical identities. Box changes are supported
 but rebuild the neighbor list each step. GPUMD's native NEMD reservoirs are
 supported; microscopic heat-current features are not. Load trusted model files.
 
+## License
+
 Interface sources: LGPL-3.0-or-later. See [LICENSE](LICENSE), [COPYING](COPYING)
 and [NOTICE](NOTICE); GPUMD and dependencies retain their own licenses.
+
+## Citation
+
+If you use this package, please cite the paper that introduces it:
+
+> H. Vahid, I. Abdolhosseini Sarsari, M. Karttunen, T. Ala-Nissila, and A. Hashemi, "Lithium-induced layer sliding and vibrational contributions to the intercalation voltage of graphite",
+> [arXiv:XXXX.XXXXX](https://arxiv.org/abs/XXXX.XXXXX) (2026).
+
+<!-- TODO: replace every XXXX.XXXXX with the arXiv number once the preprint is posted. -->
+
+```bibtex
+@misc{Vahid2026LiGraphite,
+  author        = {Vahid, Hossein and Abdolhosseini Sarsari, Ismaeil and Karttunen, Mikko and Ala-Nissila, Tapio and Hashemi, Arsalan},
+  title         = {Lithium-induced layer sliding and vibrational contributions to the intercalation voltage of graphite},
+  year          = {2026},
+  eprint        = {XXXX.XXXXX},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/XXXX.XXXXX}
+}
+```
+
+Please also cite [MACE](https://doi.org/10.52202/068431-0830) and
+[GPUMD](https://doi.org/10.1002/mgea.70028), on which this package builds, and the
+source of the model you run.
