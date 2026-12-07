@@ -6,7 +6,9 @@ The default is **float64 with cuEquivariance and the alchemiops GPU neighbor lis
 For ASE scripts, the same backend is packaged as
 [mace-ase-gpu](https://github.com/hosseinv93/mace-ase-gpu).
 
-![Time per MD step against the number of atoms for NaCl: this package, TorchSim, LAMMPS and standard ASE](docs/md_speed.png)
+<p align="center">
+  <img src="docs/md_speed.png" width="560" alt="Time per MD step against the number of atoms for NaCl: this package, TorchSim, LAMMPS and standard ASE">
+</p>
 
 *MACE molecular dynamics of NaCl (64–64,000 atoms) on one NVIDIA GH200 GPU, float64
 with cuEquivariance in every code. This package is 14–32× faster than the standard
