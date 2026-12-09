@@ -1,5 +1,9 @@
 # mace-gpumd-interface
 
+[![release](https://img.shields.io/github/v/release/hosseinv93/mace-gpumd-interface?color=orange)](https://github.com/hosseinv93/mace-gpumd-interface/releases/latest)
+[![Paper](https://img.shields.io/badge/Paper-arXiv%3A2612.07846-007ec6)](https://arxiv.org/abs/2612.07846)
+[![License](https://img.shields.io/badge/License-LGPL--3.0--or--later-007ec6)](LICENSE)
+
 Run a trained MACE potential with GPUMD on one NVIDIA GPU. CUDA graphs,
 compiled inference and shared radial weights reduce the cost per step.
 The default is **float64 with cuEquivariance and the alchemiops GPU neighbor list**.
