@@ -103,32 +103,6 @@ Also included: [water](examples/water/README.md) (81 atoms) and
 [LiC6](examples/lic/README.md) (56 atoms). Supply their model weights as described
 in those examples. All three structures are short timing inputs.
 
-## Repository layout
-
-```
-setup.sh, install.sh, build.sh   scripts you run: install the Python environment, build gpumd-mace
-pyproject.toml                   package metadata for the Python package gpumd_mace
-requirements.txt                 pinned, tested versions of all Python dependencies
-src/gpumd_mace/                  Python package (installed into env/ by install.sh)
-  backend.py                     MACEBackend: MACE on the GPU (PyTorch, cuEquivariance, CUDA graphs)
-  neighbors.py                   neighbor-list builders
-gpumd_plugin/                    GPUMD add-on, compiled into gpumd-mace by build.sh
-  mace.cu, mace.cuh              the `mace` potential: passes GPUMD's GPU arrays to gpumd_mace.backend
-  patch_gpumd.py                 registers `mace` in a GPUMD checkout
-  gpumd_commit.txt               the GPUMD commit this interface is built against
-examples/                        nacl, lic, water: run.in, model, run.sh, Slurm sub.sh
-tests/                           pytest suite (CUDA tests skip without a GPU)
-tools/                           benchmark_backend.py
-docs/                            configuration, performance
-CHANGELOG.md                     changes in this version and what was tested
-CITATION.cff                     how to cite: the paper that introduces this package
-```
-
-Created by install and build (not tracked): `env/`, `python/`, `GPUMD/`, `gpumd-mace`.
-`install.sh` installs `gpumd_mace` in editable mode, so changes to `src/gpumd_mace/` take effect
-without reinstalling, and the backend can be used from your own Python scripts in `env/`:
-`from gpumd_mace.backend import MACEBackend`.
-
 ## Use your own model and structure
 
 Copy `examples/nacl/` to a simulation directory, replace `trained.model` and

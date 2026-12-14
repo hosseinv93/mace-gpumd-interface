@@ -21,7 +21,7 @@ library loading changed.
 | `examples/*/run.sh` | also puts `torch/lib` on the library path and checks cuBLAS/cuSOLVER/cuFFT are found | aarch64 torch wheels bundle these in `torch/lib`; no CUDA module needed at run time |
 | `gpumd_mace/backend.py` (was `gpumd_mace_fast.py`) | preloads `libnvrtc.so.12` (and cuBLAS if not loaded) from the torch install at import | otherwise cuEquivariance's `libcue_ops.so` fails to load without `LD_LIBRARY_PATH` and falls back to a reference implementation (2 CUDA tests failed; affects pytest, `tools/` and Python scripts, not `run.sh`) |
 | packaging | standard *src layout*: the Python modules became the package `src/gpumd_mace/` (`gpumd_mace_fast.py` → `backend.py`, `gpumd_mace_nl.py` → `neighbors.py`) with a `pyproject.toml`; `install.sh` installs it editable into `env/`, so no `PYTHONPATH` is needed; GPUMD's `mace.cu` imports `gpumd_mace.backend`. The GPUMD add-on (`mace.cu`, `mace.cuh`, `patch_gpumd.py`, `gpumd_commit.txt`) is in `gpumd_plugin/`; this file is `CHANGELOG.md`. Tests and tools import the installed package | one importable package instead of two loose modules; C++/CUDA and Python sources kept apart; scripts users run stay at the top. **Your own scripts:** `import gpumd_mace_fast` becomes `from gpumd_mace.backend import ...` |
-| `README.md`, `docs/configuration.md`, `NOTICE`, `examples/*/sub.sh`, `.gitignore` | documentation of the above, and a "Repository layout" section in the README | |
+| `README.md`, `docs/configuration.md`, `NOTICE`, `examples/*/sub.sh`, `.gitignore` | documentation of the above | |
 
 ## Tested (2026-12-11)
 
