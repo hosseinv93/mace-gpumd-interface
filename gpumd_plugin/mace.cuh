@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // GPUMD potential that evaluates a MACE model through an embedded Python backend
-// (gpumd_mace_fast.py). Compiled only with -DUSE_MACE.
+// (gpumd_mace.backend). Compiled only with -DUSE_MACE.
 #pragma once
 #ifdef USE_MACE
 #include "potential.cuh"

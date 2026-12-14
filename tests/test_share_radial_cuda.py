@@ -1,6 +1,5 @@
 """Pair-shared radial weights against per-edge weights on the GPU (fused cuEquivariance convolution)."""
 from pathlib import Path
-import sys
 
 import numpy as np
 import pytest
@@ -8,8 +7,7 @@ import torch
 from ase.io import read
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from gpumd_mace_fast import MACEBackend  # noqa: E402
+from gpumd_mace.backend import MACEBackend
 
 EXAMPLE = ROOT / 'examples' / 'nacl'
 SYMBOLS = ['Na', 'Cl']

@@ -9,8 +9,7 @@
 #SBATCH --output=run-%j.out
 # Generic Slurm template. Add your site's account/partition on the command line or as #SBATCH lines, e.g.
 #   sbatch --account=<account> --partition=<gpu partition> sub.sh
-# If needed, load your CUDA/compiler/Python environment modules below before run.sh.
+# No CUDA or Python modules are needed at run time: run.sh uses the libraries installed by install.sh.
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")}"
-# module load <your CUDA 12 and Python 3.12 modules>
 bash run.sh

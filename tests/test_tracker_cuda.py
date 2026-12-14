@@ -1,13 +1,10 @@
 """Exercise CUDA tracker capture/replay independently of the model and neighbor builder."""
-from pathlib import Path
-import sys
 
 import numpy as np
 import pytest
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gpumd_mace_fast import MACEBackend
+from gpumd_mace.backend import MACEBackend
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')

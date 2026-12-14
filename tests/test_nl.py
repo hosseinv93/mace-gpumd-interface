@@ -1,6 +1,4 @@
 """Neighbour-list builders against ASE (CPU): python -m pytest tests/test_nl.py -q"""
-from pathlib import Path
-import sys
 
 import numpy as np
 import pytest
@@ -8,8 +6,7 @@ import torch
 from ase import Atoms
 from ase.neighborlist import neighbor_list as ase_neighbor_list
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import gpumd_mace_nl as nl  # noqa: E402
+import gpumd_mace.neighbors as nl
 
 
 def edge_set(edge_index, unit_shifts):

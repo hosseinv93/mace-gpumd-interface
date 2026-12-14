@@ -8,7 +8,8 @@ import shutil
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('gpumd_patcher', ROOT / 'patch_gpumd.py')
+PLUGIN = ROOT / 'gpumd_plugin'
+spec = importlib.util.spec_from_file_location('gpumd_patcher', PLUGIN / 'patch_gpumd.py')
 patcher = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(patcher)
 
@@ -63,7 +64,7 @@ def snapshot(root):
 
 
 def test_patch_registers_one_argument_form_and_is_idempotent(checkout):
-    patcher.patch(checkout, base=ROOT)
+    patcher.patch(checkout, base=PLUGIN)
     force = (checkout / 'src/force/force.cu').read_text()
     thermo = (checkout / 'src/measure/dump_thermo.cu').read_text()
     assert force.count('potential.reset(new MACE(') == 1
@@ -80,9 +81,9 @@ def test_patch_registers_one_argument_form_and_is_idempotent(checkout):
     assert (checkout / 'src/utilities/read_file.cu').read_text().count(patcher.CHARGE_PATCH) == 1
     assert (checkout / 'src/utilities/compact_nep.cu').read_text().count(patcher.COMPACT_PATCH) == 1
     for name in ('mace.cu', 'mace.cuh'):
-        assert (checkout / 'src/force' / name).read_bytes() == (ROOT / name).read_bytes()
+        assert (checkout / 'src/force' / name).read_bytes() == (PLUGIN / name).read_bytes()
     before = snapshot(checkout)
-    patcher.patch(checkout, base=ROOT)
+    patcher.patch(checkout, base=PLUGIN)
     assert snapshot(checkout) == before
 
 
@@ -90,7 +91,7 @@ def test_bad_thermo_source_leaves_force_source_untouched(checkout):
     before = (checkout / 'src/force/force.cu').read_bytes()
     (checkout / 'src/measure/dump_thermo.cu').write_text('unknown upstream layout\n')
     with pytest.raises(ValueError, match='Unsupported dump_thermo'):
-        patcher.patch(checkout, base=ROOT)
+        patcher.patch(checkout, base=PLUGIN)
     assert (checkout / 'src/force/force.cu').read_bytes() == before
     assert not (checkout / 'src/force/mace.cu').exists()
 
@@ -99,12 +100,12 @@ def test_partial_or_foreign_registration_is_rejected(checkout):
     force = checkout / 'src/force/force.cu'
     force.write_text(FORCE + '#include "mace.cuh"\n')
     with pytest.raises(ValueError, match='Incomplete or duplicate'):
-        patcher.patch(checkout, base=ROOT)
+        patcher.patch(checkout, base=PLUGIN)
     # a registration from the original interface (two-argument form) must not be silently kept
     force.write_text(FORCE.replace('#include "adp.cuh"', '#include "mace.cuh"\n#include "adp.cuh"')
                      + '// potential.reset(new MACE(tokens[1].c_str(), tokens[2].c_str(), number_of_atoms));\n')
     with pytest.raises(ValueError, match='different MACE registration'):
-        patcher.patch(checkout, base=ROOT)
+        patcher.patch(checkout, base=PLUGIN)
 
 
 def test_missing_bridge_source_does_not_modify_upstream(checkout):
@@ -116,7 +117,7 @@ def test_missing_bridge_source_does_not_modify_upstream(checkout):
 
 def test_cli_missing_checkout_fails_cleanly(tmp_path):
     missing = tmp_path / 'missing'
-    p = subprocess.run([sys.executable, str(ROOT / 'patch_gpumd.py'), '--gpumd', str(missing)],
+    p = subprocess.run([sys.executable, str(PLUGIN / 'patch_gpumd.py'), '--gpumd', str(missing)],
                        capture_output=True, text=True)
     assert p.returncode == 1 and 'Cannot patch GPUMD:' in p.stderr and 'Traceback' not in p.stderr
     assert not missing.exists()

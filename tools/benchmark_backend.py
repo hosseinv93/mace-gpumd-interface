@@ -14,7 +14,7 @@ independent uniform displacements of amplitude --displacement (default 0.05 A, a
 along x that carries atoms across the periodic boundary and forces Verlet rebuilds. A random
 walk would soon put atoms on top of each other and produce meaningless, huge forces.
 
-Examples (run with the interface environment, PYTHONPATH containing the repository):
+Examples (run with the interface environment, where install.sh installed the gpumd_mace package):
 
     python tools/benchmark_backend.py examples/nacl/model.xyz examples/nacl/run.in
     python tools/benchmark_backend.py nacl.xyz run.in --steps 300 --settings \\
@@ -27,15 +27,12 @@ several configurations on the same structure. Species order comes from the poten
 """
 import argparse
 import os
-import sys
 import time
-from pathlib import Path
 
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gpumd_mace_fast import MACEBackend, parse_settings, settings_tokens, _VIRIAL_ORDER  # noqa: E402
+from gpumd_mace.backend import MACEBackend, parse_settings, settings_tokens, _VIRIAL_ORDER
 
 
 def gpumd_wrap(positions, cell, pbc):

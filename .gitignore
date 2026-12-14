@@ -2,6 +2,8 @@
 GPUMD/
 env/
 .venv/
+python/
+.python-download.*/
 gpumd-mace
 gpumd
 *.o
@@ -45,3 +47,7 @@ mace_call_*.npz
 *.key
 *token*
 *secret*
+
+# Python packaging
+*.egg-info/
+build/

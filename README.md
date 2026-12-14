@@ -23,32 +23,66 @@ ASE is 9–30× and 5–19×. Data from the [paper](#citation).*
 
 ## Install and build
 
-Requirements: **Linux x86_64**, Git, Make, a C++17 compiler, **CUDA 12.6**
-including `nvcc`, and **Python 3.12** with development headers, venv support
-and shared `libpython`. Load these modules first if your system uses modules.
-Installation downloads the pinned Python packages and GPUMD source.
+Requirements:
+
+- **Linux x86_64 or aarch64**, for example H100/A100 nodes or Grace-Hopper GH200 nodes.
+- Git, Make and a C++17 host compiler that your `nvcc` supports.
+- A **CUDA 12 toolkit with `nvcc`**, needed only for compiling. Tested with 12.6 on x86_64 and
+  12.9 on aarch64. On clusters with environment modules you do not need to load it: if `nvcc` is
+  not in `PATH`, `build.sh` loads the newest `cuda/12.x` module itself (with the compiler module it
+  requires), or the one you name with `CUDA_MODULE=cuda/12.6.3`.
+- Internet access to PyPI, download.pytorch.org, GitHub and the GPUMD repository.
+- **About 8 GB of disk** in the install folder for the Python environment. Nothing large goes to
+  your home directory: pip's download cache is not used (set `PIP_CACHE_DIR` to enable it), and
+  downloads are unpacked in `TMPDIR` (default `/tmp`).
+
+You do **not** need to provide Python. If `python3.12` on your `PATH` has the development headers
+and a shared `libpython`, it is used. Otherwise, for example with conda or a module-system Python,
+`install.sh` downloads a pinned, checksum-verified standalone CPython 3.12 into `python/`.
 
 ```bash
 git clone https://github.com/hosseinv93/mace-gpumd-interface.git
 cd mace-gpumd-interface
-bash setup.sh
+bash setup.sh           # finds or loads a CUDA 12 nvcc for the build by itself
 ```
 
-`setup.sh` creates `env/`, installs all dependencies **including alchemiops**,
-clones the pinned GPUMD revision into `GPUMD/`, and builds `gpumd-mace`.
-An existing GPUMD checkout is checked and patched; its revision is never reset.
+`setup.sh` does three things:
 
-The default build target is **H100/GH200** (`sm_90`). For another GPU, set its
-CUDA architecture; for example, on an A100:
+- creates `env/` and installs all dependencies, **including alchemiops**;
+- clones the pinned GPUMD revision into `GPUMD/`;
+- builds `gpumd-mace`.
+
+An existing GPUMD checkout is checked and patched; its revision is never reset. The same
+`requirements.txt` serves both architectures: torch 2.8.0 is installed as `+cu126` on x86_64 and
+as `+cu129` on aarch64, which has no cu126 build.
+
+On a cluster, the login node may lack the GPU's CPU architecture, or allow only one core.
+In that case run `bash install.sh` on a login node with internet access. Then run
+`MAKE_JOBS=16 bash build.sh`, preferably in a batch job (more cores: the default build compiles six GPU
+generations).
+
+By default **one binary runs on every NVIDIA GPU from V100 to H100** (`CUDA_ARCH=all`: sm_70, sm_75,
+sm_80, sm_86, sm_89, sm_90), plus PTX that lets newer GPUs such as Blackwell run it as well. You can
+therefore build anywhere, also on a login node, and run on any GPU partition. Building for six
+generations takes about six times longer than for one; for a quicker build that only targets the
+GPU you build on, or a chosen set:
 
 ```bash
-CUDA_ARCH=sm_80 bash setup.sh
+CUDA_ARCH=auto bash build.sh            # the GPU(s) visible here (run inside a GPU job)
+CUDA_ARCH="sm_80 sm_90" bash build.sh   # A100 and H100 only
 ```
 
-To choose Python or an existing GPUMD checkout, set `PYTHON=python3.12` or
-`GPUMD_SOURCE=/path/to/GPUMD`. The checkout must match `gpumd_commit.txt`.
+**V100 (sm_70) is handled automatically:** cuEquivariance needs sm_75 or newer, so on older GPUs
+the backend switches to `accel=none` (MACE through e3nn: slower; forces differ from cuEquivariance
+by about 1e-7 eV/Å in float64) and to `compile=off` (no `torch.compile`). It also tries the default neighbor list on the GPU and uses
+`nl=torch` (same neighbors) only if that fails. The start-up output says what was switched.
+
+To choose Python or an existing GPUMD checkout, set `PYTHON=/path/to/python3.12`
+(or `PYTHON=standalone`) or `GPUMD_SOURCE=/path/to/GPUMD`. The checkout must match `gpumd_plugin/gpumd_commit.txt`.
 For separate steps, use `bash install.sh` followed by `bash build.sh`.
 After C++ changes, rebuild with `bash build.sh`; Python-only updates need no rebuild.
+No CUDA or Python module is needed to *run* `gpumd-mace`. `run.sh` uses the CUDA libraries that
+came with torch, and the binary finds `libpython` by itself.
 
 ## Run the example
 
@@ -68,6 +102,32 @@ SuperSalt model has [separate attribution and scope](examples/nacl/SOURCE.md).
 Also included: [water](examples/water/README.md) (81 atoms) and
 [LiC6](examples/lic/README.md) (56 atoms). Supply their model weights as described
 in those examples. All three structures are short timing inputs.
+
+## Repository layout
+
+```
+setup.sh, install.sh, build.sh   scripts you run: install the Python environment, build gpumd-mace
+pyproject.toml                   package metadata for the Python package gpumd_mace
+requirements.txt                 pinned, tested versions of all Python dependencies
+src/gpumd_mace/                  Python package (installed into env/ by install.sh)
+  backend.py                     MACEBackend: MACE on the GPU (PyTorch, cuEquivariance, CUDA graphs)
+  neighbors.py                   neighbor-list builders
+gpumd_plugin/                    GPUMD add-on, compiled into gpumd-mace by build.sh
+  mace.cu, mace.cuh              the `mace` potential: passes GPUMD's GPU arrays to gpumd_mace.backend
+  patch_gpumd.py                 registers `mace` in a GPUMD checkout
+  gpumd_commit.txt               the GPUMD commit this interface is built against
+examples/                        nacl, lic, water: run.in, model, run.sh, Slurm sub.sh
+tests/                           pytest suite (CUDA tests skip without a GPU)
+tools/                           benchmark_backend.py
+docs/                            configuration, performance
+CHANGELOG.md                     changes in this version and what was tested
+CITATION.cff                     how to cite: the paper that introduces this package
+```
+
+Created by install and build (not tracked): `env/`, `python/`, `GPUMD/`, `gpumd-mace`.
+`install.sh` installs `gpumd_mace` in editable mode, so changes to `src/gpumd_mace/` take effect
+without reinstalling, and the backend can be used from your own Python scripts in `env/`:
+`from gpumd_mace.backend import MACEBackend`.
 
 ## Use your own model and structure
 
