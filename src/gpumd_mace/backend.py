@@ -55,6 +55,8 @@ Options (defaults in brackets)
     skin         Verlet skin in Angstrom; 0 rebuilds the exact list every step [0.2]
     nl           alchemiops | torch | matscipy              neighbour-list builder [alchemiops]
     accel        cueq | oeq | none            equivariant kernel library [cueq]
+                 (on GPUs older than sm_75, e.g. V100, cueq becomes none, compile becomes off, and
+                 alchemiops becomes torch if it does not run there; the start-up message says so)
     share_radial auto | on | off              one radial-network evaluation per pair of opposite edges
                  (accel=cueq only); auto uses it for lists of 50,000 edges or more, where the saved
                  arithmetic outweighs the reordering of the list at every rebuild [auto]
@@ -80,7 +82,40 @@ import types
 import numpy as np
 import torch
 
-from gpumd_mace_nl import mirror_edges, select_builder
+
+def _preload_cuda_libraries():
+    """Make the CUDA libraries of the torch install visible to cuEquivariance's compiled kernels.
+
+    libcue_ops.so needs libnvrtc.so.12 (and libcublas/libcublasLt.so.12) but searches only its own
+    folder. Torch loads cuBLAS at import, but NVRTC only on demand, so without LD_LIBRARY_PATH
+    (e.g. pytest, tools/, ASE scripts) cuEquivariance fails to load its kernels and falls back to a
+    reference implementation that the fused MACE convolution cannot use. Load whatever is not yet
+    loaded, preferring site-packages/nvidia/*/lib then torch/lib (the order run.sh uses), so the
+    process ends up with exactly one copy of each library, the same one run.sh would give.
+    """
+    import ctypes
+    try:
+        with open('/proc/self/maps') as maps:
+            loaded = maps.read()
+    except OSError:
+        return
+    torch_dir = Path(torch.__file__).resolve().parent
+    dirs = sorted((torch_dir.parent / 'nvidia').glob('*/lib')) + [torch_dir / 'lib']
+    for name in ('libnvrtc.so.12', 'libcublasLt.so.12', 'libcublas.so.12'):
+        if '/' + name in loaded:
+            continue
+        for path in (d / name for d in dirs):
+            if path.exists():
+                try:
+                    ctypes.CDLL(str(path), mode=ctypes.RTLD_GLOBAL)
+                    break
+                except OSError:
+                    continue
+
+
+_preload_cuda_libraries()
+
+from .neighbors import mirror_edges, select_builder
 
 _DTYPES = {'float64': torch.float64, 'float32': torch.float32}
 _OPTIONS = {  # name: (default, parser)
@@ -90,6 +125,47 @@ _OPTIONS = {  # name: (default, parser)
     'tf32': ('0', int), 'head': ('', str), 'warmup': ('3', int), 'save_steps': ('', str),
     'chunk_mb': ('256', int), 'share_radial': ('auto', str),
 }
+# GPUs older than compute capability 7.5 (V100 is 7.0) have no cuEquivariance kernels, and Warp, which
+# the alchemiops neighbour list uses, may not be able to compile for them.
+_MIN_CUEQ_CAPABILITY = (7, 5)
+
+
+def settings_for_gpu(opt, capability, alchemiops_runs):
+    """Adapt accel, compile and nl in ``opt`` to a GPU of the given compute capability; return messages.
+
+    ``alchemiops_runs`` is called only on older GPUs and tells whether the alchemiops list works there.
+    """
+    notes = []
+    if tuple(capability) >= _MIN_CUEQ_CAPABILITY:
+        return notes
+    gpu = f'compute capability {capability[0]}.{capability[1]}'
+    if opt['accel'] == 'cueq':
+        opt['accel'] = 'none'
+        notes.append(f'{gpu}: cuEquivariance needs 7.5 or newer, using accel=none (e3nn; slower, '
+                     'forces differ from cuEquivariance by about 1e-7 eV/A in float64)')
+    if opt['compile'] != 'off':
+        opt['compile'] = 'off'
+        notes.append(f'{gpu}: using compile=off (plain PyTorch kernels, no torch.compile; same results)')
+    if opt['nl'] in ('alchemiops', 'auto') and not alchemiops_runs():
+        opt['nl'] = 'torch'
+        notes.append(f'{gpu}: the alchemiops neighbour list does not run on this GPU, using nl=torch '
+                     '(same neighbours; slower list rebuilds for large systems)')
+    return notes
+
+
+def _alchemiops_runs_on(device):
+    """Run a two-atom alchemiops neighbour search on ``device``; False if it fails."""
+    try:
+        from .neighbors import alchemiops_neighbor_list
+        positions = torch.tensor([[0.0, 0.0, 0.0], [1.0, 0.0, 0.0]], device=device, dtype=torch.float64)
+        cell = 10.0 * torch.eye(3, device=device, dtype=torch.float64)
+        edge_index, _ = alchemiops_neighbor_list(positions, cell, (True, True, True), 2.0)
+        torch.cuda.synchronize(device)
+        return edge_index.shape[1] == 2
+    except Exception:  # Warp compile/launch errors surface as different exception types
+        return False
+
+
 _ON = {'on', '1', 'true', 'yes'}
 _OFF = {'off', '0', 'false', 'no'}
 # share_radial=auto: below this many edges a step is bound by kernel launches, not by arithmetic, and
@@ -336,6 +412,10 @@ class MACEBackend:
         self.report_every = opt['report_every']
         self.edge_margin = opt['edge_margin']
         self.audit_steps = opt['save_steps']
+        if self.cuda:
+            capability = torch.cuda.get_device_capability(self.device)
+            for note in settings_for_gpu(opt, capability, lambda: _alchemiops_runs_on(self.device)):
+                print(f'GPUMD-MACE: {note}', flush=True)
         self.nl_name, self.nl_builder = select_builder(opt['nl'])
         self.calls = 0
         self.rebuilds = 0

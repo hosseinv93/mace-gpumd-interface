@@ -240,7 +240,7 @@ def patch(checkout, base=None):
 def main():
     base = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--gpumd', type=Path, default=base / 'GPUMD',
+    parser.add_argument('--gpumd', type=Path, default=base.parent / 'GPUMD',
                         help='GPUMD source checkout (default: %(default)s)')
     args = parser.parse_args()
     try:

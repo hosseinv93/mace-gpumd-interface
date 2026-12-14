@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // GPUMD <-> Python bridge for the MACE potential. All numerical work happens in
-// gpumd_mace_fast.py on the GPU; this file only forwards device pointers and the box.
+// the Python package gpumd_mace (gpumd_mace/backend.py) on the GPU; this file only forwards device pointers and the box.
 #ifdef USE_MACE
 #include "mace.cuh"
 #include "utilities/error.cuh"
@@ -71,14 +71,14 @@ MACE::MACE(const char* settings, const char* model, int n, bool inline_settings)
   }
   initialize_python();
   PyGILState_STATE gil = PyGILState_Ensure();
-  PyObject* module = PyImport_ImportModule("gpumd_mace_fast");
+  PyObject* module = PyImport_ImportModule("gpumd_mace.backend");
   if (!module) {
-    python_error("cannot import gpumd_mace_fast (is the interface directory on PYTHONPATH?)");
+    python_error("cannot import gpumd_mace.backend (run install.sh, or put the interface src/ directory on PYTHONPATH)");
   }
   PyObject* cls = PyObject_GetAttrString(module, "MACEBackend");
   Py_DECREF(module);
   if (!cls) {
-    python_error("gpumd_mace_fast.MACEBackend missing");
+    python_error("gpumd_mace.backend.MACEBackend missing");
   }
   PyObject* settings_arg = PyUnicode_FromString(settings);
   if (settings_arg && inline_settings) {

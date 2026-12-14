@@ -5,7 +5,6 @@ capture itself: settings parsing, Verlet list with padding, GPUMD-style wrapping
 per-atom energies and atomic virials against an independent ASE MACECalculator.
 """
 from pathlib import Path
-import sys
 
 import numpy as np
 import pytest
@@ -13,8 +12,7 @@ import torch
 from ase.io import read
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from gpumd_mace_fast import MACEBackend, parse_settings, _VIRIAL_ORDER  # noqa: E402
+from gpumd_mace.backend import MACEBackend, parse_settings, _VIRIAL_ORDER
 
 EXAMPLE = ROOT / 'examples' / 'nacl'
 MODEL = EXAMPLE / 'trained.model'

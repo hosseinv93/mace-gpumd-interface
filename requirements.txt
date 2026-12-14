@@ -1,6 +1,12 @@
-# Tested runtime stack for mace-ase-gpu and mace-gpumd-interface (Linux x86_64, Python 3.12, CUDA 12).
+# Tested runtime stack for mace-ase-gpu and mace-gpumd-interface (Linux x86_64 or aarch64, Python 3.12, CUDA 12).
+# torch is the same version on both platforms; only its CUDA build differs, because the PyTorch index
+# has no aarch64 wheel of 2.8.0 for CUDA 12.6. pip picks the matching line from the platform marker.
+#   x86_64  (e.g. H100, A100): torch 2.8.0+cu126
+#   aarch64 (e.g. GH200):      torch 2.8.0+cu129
 --extra-index-url https://download.pytorch.org/whl/cu126
-torch==2.8.0+cu126
+--extra-index-url https://download.pytorch.org/whl/cu129
+torch==2.8.0+cu126 ; platform_machine == "x86_64"
+torch==2.8.0+cu129 ; platform_machine == "aarch64"
 numpy==1.26.4
 mace-torch==0.3.16
 cuequivariance==0.8.1
@@ -9,4 +15,7 @@ cuequivariance-ops-cu12==0.8.1
 cuequivariance-ops-torch-cu12==0.8.1
 ase==3.26.0
 matscipy==1.1.1
--r requirements-gpu-nl.txt
+# GPU neighbor list (the default nl=alchemiops). warp-lang's aarch64 wheel needs glibc >= 2.34;
+# warp-lang 1.18 is built with CUDA 13; if its GPU kernels fail on an older driver, use nl=torch.
+nvalchemi-toolkit-ops==0.4.1
+warp-lang==1.18.0

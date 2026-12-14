@@ -1,6 +1,6 @@
 """The compiled MD boundary must retain the force calculation, not its backward graph."""
 import torch
-from gpumd_mace_fast import _InferenceOutputs
+from gpumd_mace.backend import _InferenceOutputs
 
 class DifferentiableModel(torch.nn.Module):
     def forward(self, data, **kwargs):

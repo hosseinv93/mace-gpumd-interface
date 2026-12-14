@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mace-gpumd-interface"
+version = "1.1.0"
+description = "MACE machine-learning potentials in GPUMD molecular dynamics, evaluated on the GPU through PyTorch"
+readme = "README.md"
+license = "LGPL-3.0-or-later"
+license-files = ["LICENSE", "COPYING", "NOTICE"]
+requires-python = ">=3.12,<3.13"
+# Compatible ranges only. The tested, pinned stack (including the CUDA build of torch for each
+# platform) is requirements.txt, which install.sh installs before this package.
+dependencies = [
+    "torch>=2.8",
+    "numpy",
+    "mace-torch>=0.3.16",
+    "cuequivariance-torch>=0.8.1",
+    "ase",
+    "nvalchemi-toolkit-ops>=0.4.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "matscipy"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
